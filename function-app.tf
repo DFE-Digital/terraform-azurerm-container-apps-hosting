@@ -38,7 +38,7 @@ resource "azurerm_linux_function_app" "health_api" {
   zip_deploy_file                                = data.archive_file.azure_function[each.key].output_path
 
   app_settings = merge(each.value.app_settings, {
-    "AZURE_CLIENT_ID" = azurerm_user_assigned_identity.function_apps[each.key].client_id
+    "AZURE_CLIENT_ID" = sensitive(azurerm_user_assigned_identity.function_apps[each.key].client_id)
   })
 
   site_config {
@@ -119,7 +119,7 @@ resource "azurerm_function_app_flex_consumption" "function_apps" {
   virtual_network_subnet_id                      = local.launch_in_vnet ? azurerm_subnet.function_app_subnet[0].id : null
 
   app_settings = merge(each.value.app_settings, {
-    "AZURE_CLIENT_ID" = azurerm_user_assigned_identity.function_apps[each.key].client_id
+    "AZURE_CLIENT_ID" = sensitive(azurerm_user_assigned_identity.function_apps[each.key].client_id)
     },
     each.value["enable_service_bus"] ? {
       "SERVICEBUS_TOPIC_NAME"   = azurerm_servicebus_topic.function_apps[each.key].name
